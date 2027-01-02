@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from riskkit.risk import historical_es, historical_var
+from riskkit.risk import historical_es, historical_var, rolling_var
 
 
 def evenly_spaced_returns():
@@ -29,3 +29,22 @@ def test_es_is_at_least_var():
     r = evenly_spaced_returns()
     for c in (0.90, 0.95, 0.99):
         assert historical_es(r, c) >= historical_var(r, c)
+
+def random_returns():
+    """300 made-up daily returns. The seed (0) makes them the same every run."""
+    return pd.Series(np.random.default_rng(0).normal(0, 0.01, 300))
+
+
+def test_rolling_var_waits_for_a_full_window():
+    out = rolling_var(random_returns(), 0.99, 250)
+    assert out.iloc[:250].isna().all()
+    assert not np.isnan(out.iloc[250])
+
+
+def test_rolling_var_does_not_peek_at_today():
+    base = random_returns()
+    shocked = base.copy()
+    shocked.iloc[-1] = -0.50          # huge loss on the final day
+    var_base = rolling_var(base, 0.99, 250).iloc[-1]
+    var_shocked = rolling_var(shocked, 0.99, 250).iloc[-1]
+    assert var_base == pytest.approx(var_shocked)

@@ -11,9 +11,9 @@ Built with AI assistance (Claude) as a learning project.
 - Combine assets into one daily portfolio return
 - Calculate 1-day historical Value at Risk (VaR): the loss exceeded on only 1% of days at 99% confidence
 - Calculate Expected Shortfall (ES): the average loss on the days at or beyond the VaR cutoff
+- Rolling VaR
 
 ## Planned for v0.1
-- Rolling VaR
 - Charts and an interactive script
 
 ## Run the tests
